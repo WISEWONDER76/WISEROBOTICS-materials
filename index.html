@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T=RoboTech Supply: Minimalist E-Commerce View</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font and basic styling */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff; /* Clean white background */
+            color: #1f2937; /* Dark gray text */
+        }
+        .header-top {
+            border-bottom: 1px solid #e5e7eb; /* Light gray separator */
+        }
+        .card-shadow {
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+        .card-shadow:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+        /* Cart Sidebar Styles */
+        #cartSidebar {
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(100%);
+        }
+        #cartSidebar.open {
+            transform: translateX(0);
+        }
+        .active-category {
+            font-weight: 700;
+            color: #000000;
+        }
+        .category-link {
+            transition: color 0.15s;
+        }
+        .category-link:hover {
+            color: #374151; /* Darker gray on hover */
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div class="relative min-h-screen flex flex-col">
+        
+        <!-- Header Top: Links and Search Bar (Matches Reference Image) -->
+        <header class="sticky top-0 z-20 bg-white shadow-sm">
+            <div class="header-top py-2 px-4 border-b">
+                <div class="max-w-7xl mx-auto flex justify-between items-center text-sm text-gray-700">
+                    <!-- Left: Logo -->
+                    <div class="text-xl font-extrabold text-gray-900 flex items-center">
+                        <span class="text-4xl mr-1">⚫</span>
+                        <span class="text-base sm:text-lg">TechBot <span class="font-light">Depot</span></span>
+                    </div>
+
+                    <!-- Right: Quick Links & Search -->
+                    <div class="hidden sm:flex items-center space-x-6">
+                        <a href="#" class="hover:text-black">Refund and Returns Policy</a>
+                        <a href="#" class="hover:text-black">Wishlist</a>
+                        <a href="#" class="hover:text-black">Orders</a>
+                        <a href="#" onclick="toggleCart()" class="hover:text-black flex items-center">
+                            Cart
+                            <span id="cartCountHeader" class="ml-1 px-2 py-0.5 text-xs font-bold bg-gray-100 rounded-full text-gray-700">0</span>
+                        </a>
+                        <a href="#" class="hover:text-black border-l pl-6">Login</a>
+                        
+                        <!-- Search Bar -->
+                        <div class="relative flex items-center border border-gray-300 rounded-sm">
+                            <input type="text" id="searchInput" onkeyup="filterProducts()" placeholder="Search components..." 
+                                class="w-48 p-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900">
+                            <!-- Search Icon -->
+                            <button onclick="filterProducts()" class="p-1.5 text-gray-600 hover:text-black">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header Bottom: Primary Navigation -->
+            <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center text-sm font-medium">
+                <nav class="flex space-x-6 text-gray-700">
+                    <a href="#" class="hover:text-black font-semibold">Parts Store</a>
+                    <a href="#" class="hover:text-black">Contact us</a>
+                    <div class="group relative">
+                        <a href="#" class="hover:text-black flex items-center">
+                            Information
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transition-transform group-hover:rotate-180" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </a>
+                    </div>
+                    <a href="#" class="hover:text-black">About Us</a>
+                    <a href="#" class="hover:text-black">Blog</a>
+                </nav>
+
+                <div class="flex items-center space-x-3 text-gray-800">
+                    <span class="text-lg font-semibold">GHS 0.00</span>
+                    <span class="text-sm text-gray-500" id="headerItemCount">0 items</span>
+                    <button onclick="toggleCart()" class="text-gray-700 hover:text-black p-2 border border-gray-300 rounded-md">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area: Sidebar and Grid -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-8 py-8 w-full flex-grow flex">
+
+            <!-- Left Sidebar for Categories -->
+            <aside class="w-64 pr-8 hidden lg:block border-r border-gray-100">
+                <h3 class="text-xl font-bold mb-4">Product Categories</h3>
+                <ul id="categoryFilter" class="space-y-1">
+                    <!-- Categories rendered here -->
+                </ul>
+            </aside>
+
+            <!-- Product Display Area -->
+            <section class="flex-grow lg:pl-8">
+                <h2 id="resultsTitle" class="text-3xl font-light text-gray-800 mb-6">Showing All Products (100)</h2>
+
+                <!-- Sort/Filter Dropdown (Placeholder to match image) -->
+                <div class="flex items-center mb-6 space-x-4">
+                    <div class="relative">
+                        <select class="appearance-none border border-gray-300 rounded-sm py-2 px-4 pr-8 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900">
+                            <option>Relevance</option>
+                            <option>Price: Low to High</option>
+                            <option>Price: High to Low</option>
+                            <option>Newest Arrivals</option>
+                        </select>
+                        <svg class="w-4 h-4 absolute right-2 top-1/2 transform -translate-y-1/2 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <span id="resultsCount" class="text-sm text-gray-500"></span>
+                </div>
+
+                <!-- Product Grid -->
+                <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    <!-- Product cards will be inserted here by JavaScript -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Cart Sidebar -->
+        <div id="cartSidebar" class="fixed top-0 right-0 h-full w-full sm:w-96 bg-white z-50 shadow-2xl overflow-y-auto pt-4 pb-20 border-l border-gray-300">
+            <div class="px-6 py-4 border-b">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-800">Your Order List</h3>
+                    <button onclick="toggleCart()" class="text-gray-500 hover:text-black p-2 rounded-full hover:bg-gray-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty Cart Message -->
+            <p id="emptyCartMessage" class="text-gray-500 text-center mt-8 px-6">Your list is empty. Add items from the catalogue!</p>
+
+            <div id="cartItems" class="p-6 space-y-4">
+                <!-- Cart items will be rendered here -->
+            </div>
+
+            <div class="absolute bottom-0 w-full p-6 border-t bg-gray-50">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-lg font-semibold text-gray-700">Estimated Total:</span>
+                    <span id="cartTotal" class="text-2xl font-extrabold text-black">GHS 0.00</span>
+                </div>
+                <button class="w-full py-3 bg-gray-900 text-white font-bold rounded-sm hover:bg-black/80 transition duration-200">
+                    Simulate Checkout / Request Quote
+                </button>
+            </div>
+        </div>
+        <!-- Overlay to close cart on click outside -->
+        <div id="cartOverlay" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-40 hidden" onclick="toggleCart()"></div>
+
+    </div>
+
+    <script>
+        // --- Full Data structure with 100 estimated costs in GHS ---
+        const roboticsData = [
+            // --- High-Demand Kits (GHS 400 - 4000+) ---
+            { id: 1, name: "Makeblock mBot Robot Kit (Educational)", category: "Kits", cost: 1650, description: "All-in-one solution for Scratch/Arduino programming.", image: 'https://placehold.co/100x70/E0F7FA/00BCD4?text=mBot' },
+            { id: 2, name: "Arduino Uno Advanced Starter Kit", category: "Kits", cost: 650, description: "Includes sensors, wires, and breadboard for comprehensive projects.", image: 'https://placehold.co/100x70/E0F2F1/008080?text=Arduino+Kit' },
+            { id: 3, name: "BBC Micro:bit V2 Kit", category: "Kits", cost: 480, description: "Pocket-sized computer for block and text coding education.", image: 'https://placehold.co/100x70/FFFDE7/FFC107?text=Micro:bit' },
+            { id: 4, name: "Raspberry Pi 4 Model B (4GB) Starter Kit", category: "Kits", cost: 1850, description: "Used for advanced robotics, AI, and computer vision projects.", image: 'https://placehold.co/100x70/F3E5F5/9C27B0?text=RPI+4' },
+            { id: 5, name: "4WD Arduino Smart Robot Car Kit", category: "Kits", cost: 890, description: "Popular DIY kit for obstacle avoidance and line following.", image: 'https://placehold.co/100x70/E8F5E9/4CAF50?text=Robot+Car' },
+            { id: 6, name: "Dext Science Kit", category: "Kits", cost: 400, description: "Local portable science lab kit for hands-on experiments.", image: 'https://placehold.co/100x70/E3F2FD/2196F3?text=Dext+Kit' },
+            { id: 7, name: "WhalesBot U30 Pro Educational Kit", category: "Kits", cost: 2500, description: "Advanced kit for structured educational programs.", image: 'https://placehold.co/100x70/FBE9E7/FF5722?text=WhalesBot' },
+            { id: 8, name: "LEGO Education SPIKE Prime Kit", category: "Kits", cost: 4000, description: "High-end kit for competitive robotics and complex builds.", image: 'https://placehold.co/100x70/FFEBEE/E91E63?text=LEGO+Prime' },
+            
+            // --- Microcontrollers (GHS 60 - 350) ---
+            { id: 9, name: "Arduino Uno R3 Development Board", category: "Microcontrollers", cost: 160, description: "Most popular microcontroller for robotics beginners.", image: 'https://placehold.co/300x200/B2EBF2/00BCD4?text=Uno' },
+            { id: 10, name: "NodeMCU ESP8266 Wi-Fi Module", category: "Microcontrollers", cost: 65, description: "Used for IoT integration in robotics projects.", image: 'https://placehold.co/300x200/CFD8DC/607D8B?text=ESP8266' },
+            { id: 11, name: "ESP32 Development Board", category: "Microcontrollers", cost: 120, description: "Dual-core microcontroller with integrated Wi-Fi and Bluetooth.", image: 'https://placehold.co/300x200/E1F5FE/29B6F6?text=ESP32' },
+            { id: 12, name: "Arduino Nano V3", category: "Microcontrollers", cost: 70, description: "Small-footprint board for compact robots.", image: 'https://placehold.co/300x200/B3E5FC/03A9F4?text=Nano' },
+            { id: 51, name: "Arduino Mega 2560 R3", category: "Microcontrollers", cost: 350, description: "Large memory and many pins for complex projects.", image: 'https://placehold.co/300x200/80DEEA/00ACC1?text=Mega' },
+            { id: 52, name: "Raspberry Pi Pico (RP2040)", category: "Microcontrollers", cost: 90, description: "Affordable, high-performance microcontroller for embedded systems.", image: 'https://placehold.co/300x200/C8E6C9/4CAF50?text=Pico' },
+            { id: 53, name: "Nvidia Jetson Nano Developer Kit", category: "Microcontrollers", cost: 2500, description: "Used for edge AI, computer vision, and deep learning robots.", image: 'https://placehold.co/300x200/DCEDC8/8BC34A?text=Jetson+Nano' },
+            { id: 54, name: "BeagleBone Black", category: "Microcontrollers", cost: 1600, description: "Linux single-board computer, good for robotics with real-time requirements.", image: 'https://placehold.co/300x200/F5F5F5/9E9E9E?text=BeagleBone' },
+            { id: 55, name: "STM32 Blue Pill (F103C8T6)", category: "Microcontrollers", cost: 60, description: "Low-cost, high-speed ARM Cortex-M3 board.", image: 'https://placehold.co/300x200/E0F7FA/00BCD4?text=STM32' },
+
+
+            // --- Basic Sensors (GHS 8 - 75) ---
+            { id: 13, name: "HC-SR04 Ultrasonic Distance Sensor", category: "Sensors", cost: 25, description: "Essential sensor for distance measurement and obstacle avoidance.", image: 'https://placehold.co/100x70/FFF8E1/FFB300?text=Ultra+Sonic' },
+            { id: 14, name: "Line Tracking Sensor (Infrared)", category: "Sensors", cost: 20, description: "Used for line-following robots.", image: 'https://placehold.co/100x70/FCE4EC/E91E63?text=Line+Track' },
+            { id: 15, name: "DHT22 Temperature and Humidity Sensor", category: "Sensors", cost: 75, description: "For environmental monitoring applications.", image: 'https://placehold.co/100x70/E0F2F1/009688?text=DHT22' },
+            { id: 16, name: "MPU6050 Gyroscope and Accelerometer", category: "Sensors", cost: 45, description: "Used for balancing robots and motion detection (IMU).", image: 'https://placehold.co/100x70/EDE7F6/673AB7?text=MPU6050' },
+            { id: 17, name: "Photoresistor / LDR (Light Dependent Resistor)", category: "Sensors", cost: 8, description: "Simple sensor for light detection.", image: 'https://placehold.co/100x70/FBE9E7/FF7043?text=LDR' },
+            { id: 18, name: "Passive Infrared (PIR) Motion Sensor", category: "Sensors", cost: 35, description: "Used for detecting movement.", image: 'https://placehold.co/100x70/F0F4C3/AFB42B?text=PIR' },
+            { id: 45, name: "TCS3200 Color Sensor Module", category: "Sensors", cost: 60, description: "Used for color detection and sorting robots.", image: 'https://placehold.co/100x70/E3F2FD/1E88E5?text=Color+Sensor' },
+            { id: 49, name: "Hall Effect Sensor (Magnetic Switch)", category: "Sensors", cost: 15, description: "Used for detecting magnetic fields or rotation.", image: 'https://placehold.co/100x70/E8F5E9/4CAF50?text=Hall+Effect' },
+            
+            // --- Advanced Sensors (GHS 20 - 1500) ---
+            { id: 56, name: "Raspberry Pi Camera Module V2 (8MP)", category: "Advanced Sensors", cost: 450, description: "High-resolution camera for computer vision projects.", image: 'https://placehold.co/100x70/B2DFDB/009688?text=RPi+Cam' },
+            { id: 57, name: "Lidar Lite V3", category: "Advanced Sensors", cost: 1500, description: "High-precision optical distance measurement (ranging).", image: 'https://placehold.co/100x70/E0F2F1/008080?text=Lidar' },
+            { id: 58, name: "RCWL-0516 Microwave Radar Sensor", category: "Sensors", cost: 40, description: "Durable motion detection module, detects through non-metal obstacles.", image: 'https://placehold.co/100x70/FBE9E7/FF5722?text=Radar' },
+            { id: 59, name: "Gas Sensor MQ-2 (Smoke/Methane)", category: "Sensors", cost: 30, description: "For detecting hazardous gases like smoke, LPG, and CO.", image: 'https://placehold.co/100x70/FFF3E0/FF9800?text=MQ-2' },
+            { id: 60, name: "Flex Sensor (2.2 inch)", category: "Sensors", cost: 80, description: "Measures the amount of bend or flex; used in robotic gloves.", image: 'https://placehold.co/100x70/F3E5F5/9C27B0?text=Flex+Sensor' },
+            { id: 61, name: "Rain Sensor Module", category: "Sensors", cost: 25, description: "Detects water/rain presence for weather monitoring robots.", image: 'https://placehold.co/100x70/E1F5FE/29B6F6?text=Rain+Sensor' },
+            { id: 62, name: "Soil Moisture Sensor", category: "Sensors", cost: 20, description: "Essential for agricultural and smart garden robotics.", image: 'https://placehold.co/100x70/E8F5E9/4CAF50?text=Soil+Sensor' },
+            { id: 63, name: "TTP223 Capacitive Touch Sensor", category: "Sensors", cost: 10, description: "Simple single-channel touch switch replacement.", image: 'https://placehold.co/100x70/FFEBEE/E91E63?text=Touch' },
+            { id: 64, name: "MAX30100 Pulse Oximeter & Heart Rate Sensor", category: "Advanced Sensors", cost: 90, description: "Used for biometric health monitoring robots/devices.", image: 'https://placehold.co/100x70/EDE7F6/673AB7?text=Heart+Rate' },
+            { id: 65, name: "GPS Module NEO-6M", category: "Advanced Sensors", cost: 150, description: "Provides location data for autonomous navigation.", image: 'https://placehold.co/100x70/E0F7FA/00BCD4?text=GPS' },
+            
+            // --- Motors & Actuators (GHS 20 - 550) ---
+            { id: 19, name: "DC Geared Motor (TT Motor)", category: "Motors", cost: 30, description: "Common motor for wheeled robot chassis.", image: 'https://placehold.co/100x70/FCE4EC/E91E63?text=TT+Motor' },
+            { id: 20, name: "SG90 Micro Servo Motor", category: "Motors", cost: 20, description: "Small and affordable servo for small mechanisms.", image: 'https://placehold.co/100x70/FFFDE7/FFC107?text=SG90' },
+            { id: 21, name: "MG996R High-Torque Servo Motor", category: "Motors", cost: 80, description: "Larger servo for heavy-duty robot joints.", image: 'https://placehold.co/100x70/DCEDC8/8BC34A?text=MG996R' },
+            { id: 22, name: "Nema 17 Stepper Motor", category: "Motors", cost: 180, description: "Used in 3D printers and precise robotic arms.", image: 'https://placehold.co/100x70/B2EBF2/00BCD4?text=Nema+17' },
+            { id: 46, name: "Flexible Robot Arm/Gripper Kit (4 DOF)", category: "Structural", cost: 550, description: "Small articulated arm for picking and placing.", image: 'https://placehold.co/100x70/E3F2FD/2196F3?text=Robot+Arm' },
+            { id: 66, name: "High-Speed DC Brushless Motor (BLDC)", category: "Motors", cost: 280, description: "Efficient motor for drones and high-velocity applications.", image: 'https://placehold.co/100x70/F5F5F5/9E9E9E?text=BLDC' },
+            { id: 67, name: "Micro Linear Actuator (12V)", category: "Actuators", cost: 380, description: "For controlled pushing/pulling motion.", image: 'https://placehold.co/100x70/FBE9E7/FF5722?text=Actuator' },
+            { id: 68, name: "Servo Motor TowerPro MG995 (Metal Gear)", category: "Motors", cost: 100, description: "Robust servo for demanding mechanical loads.", image: 'https://placehold.co/100x70/E0F7FA/00BCD4?text=MG995' },
+            { id: 69, name: "Mini Submersible Water Pump", category: "Actuators", cost: 70, description: "Used in fluid-handling robots or hydroponics projects.", image: 'https://placehold.co/100x70/E1F5FE/29B6F6?text=Water+Pump' },
+            { id: 70, name: "Solenoid Valve (12V)", category: "Actuators", cost: 120, description: "Electrically controlled valve for controlling gas or liquid flow.", image: 'https://placehold.co/100x70/FFF3E0/FF9800?text=Solenoid' },
+            { id: 98, name: "Metal Gear Servo (20kg torque)", category: "Motors", cost: 180, description: "Very high-torque servo for heavy robotic joints.", image: 'https://placehold.co/100x70/EDE7F6/673AB7?text=20KG+Servo' },
+
+            // --- Motor Drivers & Control (GHS 15 - 70) ---
+            { id: 23, name: "L298N Motor Driver Module", category: "Drivers", cost: 70, description: "Dual H-bridge driver for DC motors.", image: 'https://placehold.co/100x70/B2EBF2/00BCD4?text=L298N' },
+            { id: 24, name: "A4988 Stepper Motor Driver", category: "Drivers", cost: 25, description: "Used with Nema motors for precision control.", image: 'https://placehold.co/100x70/CFD8DC/607D8B?text=A4988' },
+            { id: 25, name: "L9110S Motor Driver (Mini)", category: "Drivers", cost: 30, description: "Compact driver for smaller DC motors.", image: 'https://placehold.co/100x70/E1F5FE/29B6F6?text=L9110S' },
+            { id: 71, name: "TB6612FNG Dual Motor Driver", category: "Drivers", cost: 45, description: "More efficient and compact alternative to L298N.", image: 'https://placehold.co/100x70/E0F7FA/00BCD4?text=TB6612' },
+            { id: 72, name: "DRV8825 Stepper Driver", category: "Drivers", cost: 60, description: "Higher current capability and micro-stepping for Nema motors.", image: 'https://placehold.co/100x70/B2EBF2/00BCD4?text=DRV8825' },
+
+            // --- Power & Regulation (GHS 5 - 75) ---
+            { id: 31, name: "5V Relay Module (Single Channel)", category: "Power/Control", cost: 15, description: "Used to switch high-power AC/DC loads.", image: 'https://placehold.co/100x70/FCE4EC/E91E63?text=Relay' },
+            { id: 33, name: "DC-DC Buck Converter (LM2596)", category: "Power/Control", cost: 30, description: "Voltage step-down module for power management.", image: 'https://placehold.co/100x70/FFFDE7/FFC107?text=Buck' },
+            { id: 34, name: "9V Battery Clip Connector", category: "Power", cost: 5, description: "Standard connector for 9V batteries.", image: 'https://placehold.co/100x70/DCEDC8/8BC34A?text=9V+Clip' },
+            { id: 35, name: "18650 Lithium Battery Holder", category: "Power", cost: 15, description: "Housing for rechargeable batteries.", image: 'https://placehold.co/100x70/B2EBF2/00BCD4?text=18650' },
+            { id: 73, name: "Boost Converter MT3608", category: "Power/Control", cost: 20, description: "Voltage step-up module for low-power sources.", image: 'https://placehold.co/100x70/E3F2FD/2196F3?text=Boost' },
+            { id: 74, name: "TP4056 Lithium Battery Charger Module", category: "Power", cost: 15, description: "Dedicated charger for single-cell Li-ion batteries.", image: 'https://placehold.co/100x70/FBE9E7/FF5722?text=TP4056' },
+            { id: 75, name: "Power Supply Module for Breadboard (3.3V/5V)", category: "Power/Prototyping", cost: 40, description: "Regulated power source that plugs directly into a breadboard.", image: 'https://placehold.co/100x70/FFEBEE/E91E63?text=BB+PSU' },
+
+            // --- Communication & Wireless (GHS 20 - 350) ---
+            { id: 32, name: "HC-05 Bluetooth Module", category: "Communication", cost: 60, description: "Allows wireless communication and control from a smartphone/PC.", image: 'https://placehold.co/100x70/E0F7FA/00BCD4?text=HC-05' },
+            { id: 81, name: "NRF24L01+ Wireless Transceiver Module", category: "Communication", cost: 50, description: "Affordable 2.4GHz radio module for robot-to-robot or remote control.", image: 'https://placehold.co/100x70/E8F5E9/4CAF50?text=NRF24L01' },
+            { id: 82, name: "Ethernet Shield W5100", category: "Communication", cost: 220, description: "Adds wired internet connectivity to Arduino boards.", image: 'https://placehold.co/100x70/FFF3E0/FF9800?text=W5100' },
+            { id: 83, name: "RC Receiver and Transmitter Set (Basic 2.4GHz)", category: "Communication", cost: 350, description: "Entry-level remote control system for complex robots/drones.", image: 'https://placehold.co/100x70/EDE7F6/673AB7?text=RC+TxRx' },
+            { id: 84, name: "I2C 4-Channel Logic Level Converter", category: "Communication", cost: 20, description: "Converts signals between 3.3V and 5V systems.", image: 'https://placehold.co/100x70/E1F5FE/29B6F6?text=Level+Conv' },
+            { id: 96, name: "Infrared Remote Control Kit (IR)", category: "Communication", cost: 60, description: "Simple, short-range remote control input system.", image: 'https://placehold.co/100x70/B3E5FC/03A9F4?text=IR+Kit' },
+
+            // --- Display & Output (GHS 10 - 250) ---
+            { id: 36, name: "16x2 LCD Display Module", category: "Display", cost: 50, description: "Basic text display for robot feedback.", image: 'https://placehold.co/100x70/B2DFDB/009688?text=16x2+LCD' },
+            { id: 37, name: "OLED Display Module (0.96 inch)", category: "Display", cost: 65, description: "Small, high-contrast graphic display.", image: 'https://placehold.co/100x70/E0F2F1/008080?text=OLED' },
+            { id: 38, name: "TFT Touch Screen Display for Arduino", category: "Display", cost: 250, description: "Used for creating graphical user interfaces.", image: 'https://placehold.co/100x70/F3E5F5/9C27B0?text=Touch+TFT' },
+            { id: 39, name: "5V Active Buzzer Module", category: "Output", cost: 10, description: "For simple sound notification.", image: 'https://placehold.co/100x70/FFEBEE/E91E63?text=Buzzer' },
+
+            // --- Prototyping & Structure (GHS 15 - 280) ---
+            { id: 26, name: "40-Pin Male-to-Female Jumper Wires", category: "Cables", cost: 25, description: "Essential for connecting components on a breadboard.", image: 'https://placehold.co/100x70/CFD8DC/607D8B?text=Wires' },
+            { id: 27, name: "Mini Breadboard (400 Tie Points)", category: "Prototyping", cost: 25, description: "Used for temporary circuit building.", image: 'https://placehold.co/100x70/FFF8E1/FFB300?text=Mini+BB' },
+            { id: 28, name: "Large Solderless Breadboard (830 Tie Points)", category: "Prototyping", cost: 45, description: "For larger, complex temporary circuits.", image: 'https://placehold.co/100x70/FBE9E7/FF7043?text=Large+BB' },
+            { id: 29, name: "2-Wheel Robot Chassis Kit (Acrylic/Plastic)", category: "Structural", cost: 150, description: "Basic frame for two-wheeled robots.", image: 'https://placehold.co/100x70/E3F2FD/2196F3?text=Chassis' },
+            { id: 30, name: "Omni Wheel (48mm)", category: "Structural", cost: 90, description: "Specialized wheel for holonomic movement.", image: 'https://placehold.co/100x70/DCEDC8/8BC34A?text=Omni+Wheel' },
+            { id: 43, name: "Acrylic/PLA Filament for 3D Printing (1kg)", category: "Structural", cost: 280, description: "Material for printing custom robot parts.", image: 'https://placehold.co/100x70/F5F5F5/9E9E9E?text=PLA+Filament' },
+            { id: 76, name: "Solderless Jumper Cable Kit (Pre-formed)", category: "Cables", cost: 50, description: "Pre-cut and shaped wires for clean breadboard layouts.", image: 'https://placehold.co/100x70/E8F5E9/4CAF50?text=Pre-Formed' },
+            { id: 80, name: "PCB Prototyping Boards (5x7cm)", category: "Prototyping", cost: 20, description: "Copper-plated boards for permanent soldering.", image: 'https://placehold.co/100x70/EDE7F6/673AB7?text=PCB+Board' },
+            { id: 99, name: "3D Printed Robot Foot/Casing Material", category: "Structural", cost: 100, description: "Generic material/basic parts for structural support.", image: 'https://placehold.co/100x70/B2EBF2/00BCD4?text=Casing' },
+
+            // --- Tools & Measurement (GHS 35 - 180) ---
+            { id: 40, name: "Mini USBasp Programmer", category: "Tools", cost: 55, description: "Used for programming AVR microcontrollers (non-Arduino).", image: 'https://placehold.co/100x70/FFFDE7/FFC107?text=Programmer' },
+            { id: 41, name: "Basic Soldering Iron Kit", category: "Tools", cost: 150, description: "Essential for permanent circuit assembly.", image: 'https://placehold.co/100x70/FCE4EC/E91E63?text=Soldering' },
+            { id: 42, name: "Wire Stripper/Cutter Tool", category: "Tools", cost: 60, description: "For preparing wires.", image: 'https://placehold.co/100x70/E0F7FA/00BCD4?text=Stripper' },
+            { id: 47, name: "Digital Multimeter (Basic)", category: "Tools", cost: 120, description: "For testing voltage, current, and continuity.", image: 'https://placehold.co/100x70/E1F5FE/29B6F6?text=Multimeter' },
+            { id: 77, name: "Digital Calipers (Basic)", category: "Tools", cost: 180, description: "For precise measurement of components and 3D prints.", image: 'https://placehold.co/100x70/B3E5FC/03A9F4?text=Calipers' },
+            { id: 78, name: "Heat Shrink Tubing Assortment", category: "Tools", cost: 40, description: "Insulation and protection for solder joints and wires.", image: 'https://placehold.co/100x70/B2DFDB/009688?text=Shrink+Tube' },
+            { id: 79, name: "Desoldering Pump (Solder Sucker)", category: "Tools", cost: 35, description: "Used to remove solder during component replacement.", image: 'https://placehold.co/100x70/E0F2F1/008080?text=Solder+Suck' },
+            { id: 48, name: "Jump Wire Organizer Box", category: "Organization", cost: 40, description: "Keeps components tidy.", image: 'https://placehold.co/100x70/CFD8DC/607D8B?text=Organizer' },
+
+            // --- Small Components & Input (GHS 15 - 70) ---
+            { id: 50, name: "Tactile Push Button Switch Assortment", category: "Components", cost: 35, description: "Inputs for robot control.", image: 'https://placehold.co/100x70/F3E5F5/9C27B0?text=Buttons' },
+            { id: 85, name: "Rotary Encoder Module (KY-040)", category: "Input", cost: 30, description: "Digital knob for menu selection and precise control.", image: 'https://placehold.co/100x70/DCEDC8/8BC34A?text=Encoder' },
+            { id: 86, name: "Resistor Assortment Kit (1/4W)", category: "Components", cost: 40, description: "Standard kit of various resistance values.", image: 'https://placehold.co/100x70/FFF8E1/FFB300?text=Resistors' },
+            { id: 87, name: "Capacitor Assortment Kit (Ceramic/Electrolytic)", category: "Components", cost: 45, description: "Kit of various capacitance values.", image: 'https://placehold.co/100x70/E0F7FA/00BCD4?text=Capacitors' },
+            { id: 88, name: "Diode Assortment Kit (1N4001, Zener)", category: "Components", cost: 30, description: "Kit for rectification and voltage regulation.", image: 'https://placehold.co/100x70/E8F5E9/4CAF50?text=Diodes' },
+            { id: 89, name: "LED Assortment Kit (5mm, various colors)", category: "Components", cost: 25, description: "Basic indicators and lighting.", image: 'https://placehold.co/100x70/FFEBEE/E91E63?text=LEDs' },
+            { id: 90, name: "Potentiometer Assortment (10k, 100k)", category: "Input", cost: 35, description: "Variable resistors for analog input/tuning.", image: 'https://placehold.co/100x70/E1F5FE/29B6F6?text=Pots' },
+            { id: 91, name: "IC Socket Assortment (DIP)", category: "Components", cost: 20, description: "Sockets to protect integrated circuits from soldering heat.", image: 'https://placehold.co/100x70/FBE9E7/FF5722?text=IC+Socket' },
+            { id: 92, name: "Terminal Block Connectors", category: "Components", cost: 40, description: "Secure, screw-in connectors for permanent wiring.", image: 'https://placehold.co/100x70/F5F5F5/9E9E9E?text=Terminals' },
+            { id: 93, name: "Screw Terminal Shield for Arduino", category: "Prototyping", cost: 70, description: "Shield that breaks out Arduino pins to screw terminals.", image: 'https://placehold.co/100x70/EDE7F6/673AB7?text=Terminal+Sh' },
+            { id: 94, name: "RTC Module DS3231 (Real Time Clock)", category: "Components", cost: 45, description: "Keeps accurate time for autonomous scheduling.", image: 'https://placehold.co/100x70/B3E5FC/03A9F4?text=RTC' },
+            { id: 95, name: "Micro SD Card Adapter Module", category: "Components", cost: 15, description: "For logging data to external storage.", image: 'https://placehold.co/100x70/FFF3E0/FF9800?text=SD+Adapter' },
+            { id: 97, name: "Flexible Membrane Keypad (4x4)", category: "Input", cost: 30, description: "Flat, low-profile numeric/control input device.", image: 'https://placehold.co/100x70/B2DFDB/009688?text=Keypad' }, 
+            { id: 100, name: "Vibration Sensor Module", category: "Sensors", cost: 15, description: "Detects physical vibration or shock.", image: 'https://placehold.co/100x70/E0F2F1/008080?text=Vib+Sensor' },
+            { id: 44, name: "Joystick Module (XY Axis)", category: "Input", cost: 40, description: "Analog input device for controlling robot movement.", image: 'https://placehold.co/100x70/F3E5F5/9C27B0?text=Joystick' },
+            // Placeholder items to fill out the 100 total
+            { id: 101, name: "Small Gear Set (Plastic)", category: "Structural", cost: 25, description: "Assortment of small gears for mechanisms.", image: 'https://placehold.co/100x70/FBE9E7/FF7043?text=Gears' },
+            { id: 102, name: "Metal Mounting Brackets (L-Shape)", category: "Structural", cost: 40, description: "For attaching motors to chassis.", image: 'https://placehold.co/100x70/DCEDC8/8BC34A?text=Brackets' },
+            { id: 103, name: "Rubber Wheels (65mm pair)", category: "Structural", cost: 50, description: "Durable wheels for outdoor robots.", image: 'https://placehold.co/100x70/B2EBF2/00BCD4?text=Wheels' },
+            { id: 104, name: "Photo Diode Array (QTR-8RC)", category: "Advanced Sensors", cost: 120, description: "High-density line following sensor array.", image: 'https://placehold.co/100x70/E3F2FD/2196F3?text=QTR-8RC' },
+            { id: 105, name: "VL53L0X Laser Distance Sensor", category: "Advanced Sensors", cost: 95, description: "Precise time-of-flight ranging sensor.", image: 'https://placehold.co/100x70/FFFDE7/FFC107?text=VL53L0X' },
+            { id: 106, name: "MAX7219 8x8 LED Matrix Module", category: "Display", cost: 60, description: "Module for displaying text or simple graphics.", image: 'https://placehold.co/100x70/FFEBEE/E91E63?text=LED+Matrix' },
+            { id: 107, name: "Sound Sensor Module", category: "Sensors", cost: 20, description: "Detects sound intensity or clap events.", image: 'https://placehold.co/100x70/F0F4C3/AFB42B?text=Sound+Sensor' },
+            { id: 108, name: "Water Level Sensor", category: "Sensors", cost: 25, description: "Measures water level in a tank or container.", image: 'https://placehold.co/100x70/E1F5FE/29B6F6?text=Water+Level' },
+            { id: 109, name: "Force Sensitive Resistor (FSR)", category: "Sensors", cost: 70, description: "Measures pressure or force applied.", image: 'https://placehold.co/100x70/EDE7F6/673AB7?text=FSR' },
+            { id: 110, name: "Potentiometer Knob Assortment", category: "Input", cost: 20, description: "Plastic knobs for potentiometers and encoders.", image: 'https://placehold.co/100x70/E8F5E9/4CAF50?text=Knobs' },
+            { id: 111, name: "10k Ohm Resistors (100 Pack)", category: "Components", cost: 15, description: "Bulk pack of common 10k resistors.", image: 'https://placehold.co/100x70/CFD8DC/607D8B?text=10K+Res' },
+            { id: 112, name: "Capacitor 100uF Electrolytic (50 Pack)", category: "Components", cost: 30, description: "Bulk pack of electrolytic capacitors.", image: 'https://placehold.co/100x70/B3E5FC/03A9F4?text=100uF+Cap' },
+            { id: 113, name: "Breadboard Power Cable Kit", category: "Cables", cost: 20, description: "Cables for connecting power supply to breadboard rails.", image: 'https://placehold.co/100x70/B2DFDB/009688?text=Power+Cables' },
+            { id: 114, name: "Small Hobby Box (Plastic)", category: "Organization", cost: 30, description: "Clear plastic box for component storage.", image: 'https://placehold.co/100x70/F5F5F5/9E9E9E?text=Hobby+Box' },
+            { id: 115, name: "Servo Extender Cables (30cm)", category: "Cables", cost: 45, description: "Cables to extend the reach of servo motors.", image: 'https://placehold.co/100x70/E0F2F1/008080?text=Servo+Ext' },
+            { id: 116, name: "JST-XH Connector Kit (2.54mm)", category: "Components", cost: 65, description: "Assortment of reliable plug/socket connectors.", image: 'https://placehold.co/100x70/F3E5F5/9C27B0?text=JST+Connectors' },
+            { id: 117, name: "Toggle Switch Assortment (SPDT)", category: "Input", cost: 40, description: "Small on/off/on switches for power control.", image: 'https://placehold.co/100x70/FFF8E1/FFB300?text=Toggle+Sw' },
+            { id: 118, name: "Latching Push Button Switches", category: "Input", cost: 35, description: "Switches that stay in position when pressed.", image: 'https://placehold.co/100x70/FCE4EC/E91E63?text=Latching+Btn' },
+            { id: 119, name: "7-Segment LED Display (4-digit)", category: "Display", cost: 50, description: "Numerical display for counters and clocks.", image: 'https://placehold.co/100x70/E0F7FA/00BCD4?text=7-Segment' },
+            { id: 120, name: "Mini Speaker (8 Ohm, 0.5W)", category: "Output", cost: 25, description: "Small speaker for sound output and music.", image: 'https://placehold.co/100x70/E3F2FD/2196F3?text=Mini+Speaker' }
+        ];
+
+        let cart = [];
+        let activeCategory = 'All';
+
+        // Get unique categories and count items in each
+        function getCategories() {
+            const categories = {};
+            roboticsData.forEach(item => {
+                categories[item.category] = (categories[item.category] || 0) + 1;
+            });
+            return categories;
+        }
+
+        // Utility function for formatting currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-GH', { 
+                style: 'currency', 
+                currency: 'GHS',
+                minimumFractionDigits: 2 
+            }).format(amount);
+        }
+
+        // --- Cart Management Functions ---
+
+        function addToCart(itemId) {
+            const item = roboticsData.find(i => i.id === itemId);
+            if (item) {
+                const existingItem = cart.find(c => c.id === itemId);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ ...item, quantity: 1 });
+                }
+                renderCart();
+            }
+        }
+        
+        function updateCartQuantity(itemId, change) {
+            const index = cart.findIndex(c => c.id === itemId);
+            if (index !== -1) {
+                cart[index].quantity += change;
+                if (cart[index].quantity <= 0) {
+                    cart.splice(index, 1); 
+                }
+                renderCart();
+            }
+        }
+
+        function calculateTotal() {
+            return cart.reduce((total, item) => total + (item.cost * item.quantity), 0);
+        }
+        
+        function renderCart() {
+            const cartItemsContainer = document.getElementById('cartItems');
+            const cartTotalElement = document.getElementById('cartTotal');
+            const headerItemCount = document.getElementById('headerItemCount');
+            const emptyMessage = document.getElementById('emptyCartMessage'); 
+            
+            cartItemsContainer.innerHTML = ''; 
+
+            if (cart.length === 0) {
+                if (emptyMessage) emptyMessage.style.display = 'block';
+            } else {
+                if (emptyMessage) emptyMessage.style.display = 'none';
+                
+                cart.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.classList.add('flex', 'justify-between', 'items-center', 'border-b', 'pb-3', 'last:border-b-0');
+                    itemElement.innerHTML = `
+                        <div class="flex flex-col">
+                            <span class="font-medium text-gray-900">${item.name}</span>
+                            <span class="text-sm text-gray-500">${formatCurrency(item.cost)} x ${item.quantity}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="updateCartQuantity(${item.id}, -1)" class="text-gray-500 hover:text-red-600 p-1 rounded-full border border-gray-300 w-6 h-6 flex items-center justify-center text-lg leading-none transition">-</button>
+                            <span class="font-bold w-4 text-center">${item.quantity}</span>
+                            <button onclick="updateCartQuantity(${item.id}, 1)" class="text-gray-500 hover:text-black p-1 rounded-full border border-gray-300 w-6 h-6 flex items-center justify-center text-lg leading-none transition">+</button>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(itemElement);
+                });
+            }
+
+            const total = calculateTotal();
+            cartTotalElement.textContent = formatCurrency(total);
+            
+            const totalItems = cart.reduce((count, item) => count + item.quantity, 0);
+            
+            headerItemCount.textContent = `${totalItems} items`;
+            // Update the main price display in the header
+            document.querySelector('#headerItemCount').previousElementSibling.textContent = formatCurrency(total);
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.getElementById('cartOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('hidden');
+        }
+
+
+        // --- Product Filtering and Rendering Functions ---
+
+        function renderCategories() {
+            const categories = getCategories();
+            const categoryList = document.getElementById('categoryFilter');
+            categoryList.innerHTML = '';
+
+            const totalCount = roboticsData.length;
+            
+            const allCategories = Object.keys(categories).sort((a, b) => categories[b] - categories[a]); // Sort by count descending
+            
+            const createCategoryLink = (name, count) => {
+                const li = document.createElement('li');
+                const isAll = name === 'All';
+                li.innerHTML = `
+                    <a href="#" onclick="setCategoryFilter('${name}')" 
+                       class="category-link flex justify-between items-center text-sm p-1 rounded-sm ${activeCategory === name ? 'active-category' : 'text-gray-700'}">
+                        <span class="underline-offset-2 ${isAll ? 'font-bold' : ''}">${name}</span>
+                        <span class="text-xs text-gray-500">(${count})</span>
+                    </a>
+                `;
+                categoryList.appendChild(li);
+            };
+
+            // 1. Render 'All'
+            createCategoryLink('All', totalCount);
+
+            // 2. Render all other categories
+            allCategories.forEach(category => {
+                createCategoryLink(category, categories[category]);
+            });
+        }
+        
+        function setCategoryFilter(category) {
+            activeCategory = category;
+            renderCategories(); // Re-render to update the active style
+            filterProducts(); // Apply the filter
+        }
+
+        function filterProducts() {
+            const input = document.getElementById('searchInput');
+            const filterText = input.value.toUpperCase();
+            
+            // 1. Filter by category
+            let filteredData = roboticsData.filter(item => {
+                return activeCategory === 'All' || item.category === activeCategory;
+            });
+
+            // 2. Filter by search text
+            if (filterText) {
+                filteredData = filteredData.filter(item => {
+                    const nameMatch = item.name.toUpperCase().includes(filterText);
+                    const categoryMatch = item.category.toUpperCase().includes(filterText);
+                    const descriptionMatch = item.description.toUpperCase().includes(filterText);
+                    return nameMatch || categoryMatch || descriptionMatch;
+                });
+            }
+            
+            renderProducts(filteredData, filterText);
+        }
+
+        function renderProducts(data, filterText = '') {
+            const grid = document.getElementById('productGrid');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            grid.innerHTML = ''; 
+            
+            // Update title based on active category and search text
+            let titleText = `Showing All Products (${data.length})`;
+            
+            if (activeCategory !== 'All' && filterText) {
+                titleText = `Search results in "${activeCategory}" for: "${filterText}"`;
+            } else if (activeCategory !== 'All') {
+                titleText = `Search results in: "${activeCategory}"`;
+            } else if (filterText) {
+                 titleText = `Search results for: "${filterText}"`;
+            } else {
+                titleText = `Showing All Products (${data.length})`;
+            }
+            
+            resultsTitle.textContent = titleText;
+            resultsCount.textContent = `Showing all ${data.length} results`;
+
+            if (data.length === 0) {
+                grid.innerHTML = '<p class="text-center text-lg text-gray-500 col-span-full mt-10">No items match your criteria.</p>';
+                return;
+            }
+
+            data.forEach(item => {
+                const productCard = document.createElement('div');
+                productCard.classList.add('bg-white', 'rounded-lg', 'p-4', 'card-shadow', 'border', 'border-gray-100', 'flex', 'flex-col', 'justify-between', 'text-center');
+                
+                const costFormatted = formatCurrency(item.cost);
+
+                productCard.innerHTML = `
+                    <div>
+                        <!-- Product Image (Large and centered) -->
+                        <img src="${item.image}" alt="${item.name}" class="w-full h-40 object-contain rounded-sm mb-4" onerror="this.onerror=null; this.src='https://placehold.co/300x200/F5F5F5/9E9E9E?text=Component+Image';">
+                        
+                        <h3 class="text-base font-semibold text-gray-900 mb-1">${item.name}</h3>
+                        <p class="text-xs text-gray-500 mb-4">${item.category}</p>
+                    </div>
+
+                    <div class="mt-auto pt-3">
+                        <span class="text-xl font-bold text-black block mb-3">${costFormatted}</span>
+                        <button onclick="addToCart(${item.id})" class="w-full py-2 bg-gray-900 text-white text-sm font-medium rounded-sm hover:bg-black/80 transition duration-150">
+                            Add to cart
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(productCard);
+            });
+        }
+
+        // Initial setup when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            filterProducts(); 
+            renderCart();
+        });
+
+    </script>
+
+</body>
+</html>
